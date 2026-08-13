@@ -1,0 +1,15 @@
+appId: com.example.mobile_banking_app
+---
+- launchApp:
+    clearState: true
+- tapOn:
+    id: "login_pin"
+- inputText: "${PIN}"
+- tapOn:
+    id: "login_submit"
+- assertVisible:
+    id: "accounts_screen"
+- assertVisible:
+    id: "account_row_1"
+- assertVisible:
+    id: "account_row_2"

@@ -43,3 +43,7 @@ app.*.map.json
 /android/app/debug
 /android/app/profile
 /android/app/release
+
+# Automation task related
+hierarchy.txt
+test/automation/config/.env
