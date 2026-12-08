@@ -47,3 +47,6 @@ app.*.map.json
 # Automation task related
 hierarchy.txt
 test/automation/config/.env
+
+# FVM Version Cache
+.fvm/
