@@ -22,7 +22,7 @@ jobs:
       - name: Set up Flutter 3.47.0
         uses: subosito/flutter-action@v2
         with:
-          flutter-version-file: '3.47.0'
+          flutter-version: '3.47.0'
           cache: true
 
       - name: Build Android Debug APK
