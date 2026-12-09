@@ -73,7 +73,7 @@ jobs:
           disable-animations: true
           script: |
             adb install -r build/app/outputs/flutter-apk/app-debug.apk
-            chmod +x ./automation/scripts/run_smoke.sh
+            chmod +x ./test/automation/scripts/run_smoke.sh
             ./automation/scripts/run_smoke.sh
 
       - name: Upload Maestro test reports & screenshots
