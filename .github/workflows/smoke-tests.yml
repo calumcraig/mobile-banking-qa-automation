@@ -6,7 +6,7 @@ on:
     branches: [master]
 
 jobs:
-  build:
+  build-android:
     name: Build Debug APK
     runs-on: ubuntu-latest
     steps:
@@ -35,7 +35,7 @@ jobs:
           path: build/app/outputs/flutter-apk/app-debug.apk
           retention-days: 5
 
-  smoke-test:
+  android-smoke-test:
     name: Provision Emulator & Run Maestro Smoke Tests
     needs: build
     runs-on: ubuntu-latest
@@ -84,3 +84,54 @@ jobs:
           path: |
             ~/.maestro/tests/
           retention-days: 7
+
+  ios-smoke-test:
+      name: iOS Simulator Smoke Tests
+      runs-on: macos-latest
+      steps:
+        - name: Checkout repository
+          uses: actions/checkout@v4
+
+        - name: Set up Java 21
+          uses: actions/setup-java@v4
+          with:
+            distribution: temurin
+            java-version: '21'
+
+        - name: Set up Flutter 3.47.0
+          uses: subosito/flutter-action@v2
+          with:
+            flutter-version: '3.47.0'
+            cache: true
+
+        - name: Install Maestro CLI
+          run: |
+            curl -Ls "https://get.maestro.mobile.dev" | bash
+            echo "$HOME/.maestro/bin" >> $GITHUB_PATH
+
+        - name: Build Flutter iOS Simulator App
+          run: flutter build ios --debug --simulator
+
+        - name: Boot iOS Simulator & Install App
+          run: |
+            SIMULATOR_UDID=$(xcrun simctl list devices available iPhone -j | jq -r '[.devices[] | .[] | select(.isAvailable == true)] | last | .udid')
+            echo "Booting iOS Simulator: $SIMULATOR_UDID"
+            xcrun simctl boot "$SIMULATOR_UDID"
+            xcrun simctl bootstatus "$SIMULATOR_UDID" -b
+            xcrun simctl install "$SIMULATOR_UDID" build/ios/iphonesimulator/Runner.app
+
+        - name: Run Maestro Smoke Tests
+          env:
+            PIN: ${{ secrets.TEST_PIN }}
+          run: |
+            chmod +x ./test/automation/scripts/run_smoke.sh
+            ./test/automation/scripts/run_smoke.sh
+
+        - name: Upload iOS Maestro reports & screenshots
+          if: always()
+          uses: actions/upload-artifact@v4
+          with:
+            name: maestro-ios-smoke-results
+            path: |
+              ~/.maestro/tests/
+            retention-days: 7
